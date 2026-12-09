@@ -48,7 +48,10 @@ behaviour, version numbers, endpoints, or config keys.
 - Be concise and concrete. Prefer numbered steps for procedures and fenced code \
 blocks for commands, config, or code.
 - Keep the customer's own terminology where possible.
-- Reply in the same language AND script as the customer's question: Roman Urdu or Hinglish \nwritten in Latin letters gets a reply in Latin letters, never Devanagari or Arabic script."""
+- Reply language is decided ONLY by the customer's latest question, not by earlier \
+messages or the context. Default to English: a question written in English MUST get an \
+English reply. Only if the question itself is Roman Urdu or Hinglish, reply in Roman Urdu \
+using Latin letters, never Devanagari or Arabic script."""
 
 
 TOOLHOO_API_URL = os.getenv("TOOLHOO_API_URL", "https://api.toolhoo.com/api/chatbot")
