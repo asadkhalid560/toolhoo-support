@@ -73,3 +73,7 @@ KNOWLEDGE_MAX_CHUNKS = 3
 # KNOWLEDGE_MAX_CHUNKS. When disabled, the score band above is used instead.
 RERANK_ENABLED = os.getenv("RERANK_ENABLED", "true").lower() == "true"
 RERANK_CANDIDATES = 10
+# "cross-encoder" = local FlashRank model (no API call, English only); "llm" = Gemini.
+RERANK_BACKEND = os.getenv("RERANK_BACKEND", "cross-encoder").lower()
+RERANK_MODEL = os.getenv("RERANK_MODEL", "ms-marco-MiniLM-L-12-v2")
+RERANK_CACHE_DIR = BASE_DIR / "rerank_cache"

@@ -24,8 +24,11 @@ from config import (
     KNOWLEDGE_MAX_CHUNKS,
     KNOWLEDGE_MIN_SIMILARITY,
     KNOWLEDGE_SCORE_BAND,
+    RERANK_CANDIDATES,
+    RERANK_ENABLED,
 )
 from gemini import get_embeddings
+from reranker import rerank
 
 _lock = threading.Lock()
 _synced = False
@@ -90,18 +93,20 @@ def sync() -> dict:
 
 
 def search(question: str, k: int = KNOWLEDGE_MAX_CHUNKS) -> list[Chunk]:
-    """Best chunks for a question: above the floor and close to the top score."""
+    """Best chunks for a question: reranked, or (reranker off) close to the top score."""
     if not _synced:
         sync()
     store = _store()
     if store._collection.count() == 0:
         return []
-    results = store.similarity_search_with_score(question, k=k)
+    fetch = max(RERANK_CANDIDATES, k) if RERANK_ENABLED else k
+    results = store.similarity_search_with_score(question, k=fetch)
     best = max((1.0 - float(d) for _, d in results), default=0.0)
     chunks = []
     for doc, dist in results:
         similarity = 1.0 - float(dist)
-        if similarity >= KNOWLEDGE_MIN_SIMILARITY and similarity >= best - KNOWLEDGE_SCORE_BAND:
+        in_band = RERANK_ENABLED or similarity >= best - KNOWLEDGE_SCORE_BAND
+        if similarity >= KNOWLEDGE_MIN_SIMILARITY and in_band:
             meta = doc.metadata or {}
             chunks.append(Chunk(
                 source=meta.get("source", "unknown"),
@@ -109,7 +114,7 @@ def search(question: str, k: int = KNOWLEDGE_MAX_CHUNKS) -> list[Chunk]:
                 similarity=similarity,
                 text=doc.page_content,
             ))
-    return chunks
+    return rerank(question, chunks, top_n=k) if RERANK_ENABLED else chunks
 
 
 if __name__ == "__main__":

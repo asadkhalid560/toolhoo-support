@@ -1,0 +1,152 @@
+[
+  {
+    "id": "g001",
+    "name": "return days en",
+    "query": "How many days do I have to return an item?",
+    "ideal_answer": "You can return items in new or unused condition, in the original packaging, within 7 days of delivery, for a refund or exchange.",
+    "ideal_context": [
+      "If you are not completely satisfied with your purchase, ToolHoo will accept a return for a refund or exchange on products in new or unused condition within 7 days of delivery.\n\nItems must be in new condition and in the original packaging. Do not assemble, install or modify the product in any way. In the event of a fitment problem, flaw or defect, pictures may be necessary to complete your request.\n\nThe product must include the original tags, user manual, warranty cards, freebies and accessories. The few exceptions for items that cannot be returned include items marked \"Non-Returnable\". This is clearly indicated on the product page before placing your order.\n\nNote: it is important to write the order number and the return tracking number on your return package to avoid inconvenience or delay in processing your return."
+    ],
+    "source": "return-policy.md"
+  },
+  {
+    "id": "g002",
+    "name": "return days roman",
+    "query": "return kitne din mein ho sakta hai?",
+    "ideal_answer": "Return delivery ke 7 din ke andar ho sakta hai, shart yeh hai ke item new ya unused ho aur original packaging mein ho.",
+    "ideal_context": [
+      "If you are not completely satisfied with your purchase, ToolHoo will accept a return for a refund or exchange on products in new or unused condition within 7 days of delivery.\n\nItems must be in new condition and in the original packaging. Do not assemble, install or modify the product in any way. In the event of a fitment problem, flaw or defect, pictures may be necessary to complete your request.\n\nThe product must include the original tags, user manual, warranty cards, freebies and accessories. The few exceptions for items that cannot be returned include items marked \"Non-Returnable\". This is clearly indicated on the product page before placing your order.\n\nNote: it is important to write the order number and the return tracking number on your return package to avoid inconvenience or delay in processing your return."
+    ],
+    "source": "return-policy.md"
+  },
+  {
+    "id": "g003",
+    "name": "return steps",
+    "query": "How do I start a return?",
+    "ideal_answer": "Submit a request with the button on the Return Policy page, wait for the return authorization (RA) form and shipping label, attach both to the box and ship it back, then the refund is issued once the item is received in satisfactory condition.",
+    "ideal_context": [
+      "1. Submit a request: click the \"Submit a request\" button on the Return Policy page and fill out the form.\n2. Receive return authorization: you receive a return authorization (RA) form with the exact return address and a shipping label. This may take 24-72 hours.\n3. Ship it back: print and attach the provided UPS shipping label as well as the RA form to the outside of the box.\n4. Receive refund: once the merchandise is received and confirmed to be in satisfactory condition, your refund will be issued."
+    ],
+    "source": "return-policy.md"
+  },
+  {
+    "id": "g004",
+    "name": "return authorization time",
+    "query": "How long does it take to get the return authorization?",
+    "ideal_answer": "Receiving the return authorization (RA) form with the return address and shipping label may take 24-72 hours.",
+    "ideal_context": [
+      "1. Submit a request: click the \"Submit a request\" button on the Return Policy page and fill out the form.\n2. Receive return authorization: you receive a return authorization (RA) form with the exact return address and a shipping label. This may take 24-72 hours.\n3. Ship it back: print and attach the provided UPS shipping label as well as the RA form to the outside of the box.\n4. Receive refund: once the merchandise is received and confirmed to be in satisfactory condition, your refund will be issued."
+    ],
+    "source": "return-policy.md"
+  },
+  {
+    "id": "g005",
+    "name": "return shipping fee",
+    "query": "Who pays for return shipping?",
+    "ideal_answer": "For orders within Pakistan where the return is not a vendor error, the initial shipping charge and a return fee are deducted from the refund and a prepaid label is provided. If ToolHoo made the error, a return shipping label is provided.",
+    "ideal_context": [
+      "For orders delivered within Pakistan where the reason for return is not a vendor error, the cost of the initial shipping charge and a return fee will be deducted from your refund. A prepaid shipping label will be provided.\n\nFreight, international and Pakistan returns are accepted. However, coordination of return shipping is the responsibility of the client. If ToolHoo makes an error, a return shipping label will be provided."
+    ],
+    "source": "return-policy.md"
+  },
+  {
+    "id": "g006",
+    "name": "return rejected",
+    "query": "What happens if my return is rejected?",
+    "ideal_answer": "The item is delivered back to you in 4 to 6 days. After three failed delivery attempts it is sent to scrap and no refund is given.",
+    "ideal_context": [
+      "If your returned item does not meet the above requirements, ToolHoo reserves the right to reject any request for a refund. If your return request has been rejected, the item will be delivered back to you between 4 and 6 days. The item will be sent to scrap after three failed delivery attempts and no refund will be given."
+    ],
+    "source": "return-policy.md"
+  },
+  {
+    "id": "g007",
+    "name": "return contact",
+    "query": "How can I contact ToolHoo about returns and orders?",
+    "ideal_answer": "Use live chat (available 24/7), call +923707070786, or email info@ToolHoo.com.",
+    "ideal_context": [
+      "- Live chat is available 24/7 on the website.\n- Phone: +923707070786\n- Email (sales, orders and technical support): info@ToolHoo.com\n- Head office: Office # 5, Muslim Market, Rehman Street, # 6, 86-Railway Road, Lahore 54000, Pakistan"
+    ],
+    "source": "return-policy.md"
+  },
+  {
+    "id": "g008",
+    "name": "privacy sell data",
+    "query": "Do you sell my personal data to third parties?",
+    "ideal_answer": "No. ToolHoo does not trade or sell personal information to any individual, entity or third party, and without your authorization it is used only to manage services such as your account and transactions.",
+    "ideal_context": [
+      "The information you furnish is utilized by us for order processing or to fulfill your requested services, such as our online newsletter. It may also serve to confirm and track your order, inform you about new products, events, and time-limited offers. We do not trade or sell the personal information collected from you to any individual, entity, or third party. Without your express authorization, the gathered personal information will solely be used to manage services, including the administration of your account and authorized transactions. Your personal details will not be sold or shared with an unauthorized individual or entity.\n\nIf you have provided us with your mailing address, you may receive occasional mailings from us about new products, services, and time-limited offers. However, you have the option to opt out of these mailings by contacting us via phone, email, or writing to our mailing address.\n\nWe may contact you by phone regarding an order, information, or services you've requested, as well as upcoming events, sales, or new product introductions. If you prefer not to receive phone contacts from us, please inform us through phone, email, or in writing to our mailing address. Be assured that we will not share, rent, or sell your telephone number to any other company or organization.\n\nIn compliance with the law, we reserve the right to disclose your personally identifiable information. This may occur when we believe disclosure is necessary to protect our rights or comply with a judicial proceeding, court order, or legal process served on our websites. In the event of a merger, acquisition, or sale of our assets, you will be notified via email and/or a conspicuous notice on our website regarding any change in ownership or use of your personal information, along with any choices you may have concerning your personal information."
+    ],
+    "source": "privacy-policy.md"
+  },
+  {
+    "id": "g009",
+    "name": "privacy email roman",
+    "query": "kya aap mera email kisi ko dete hain?",
+    "ideal_answer": "Nahi, ToolHoo aapka email address external companies ya organizations ke saath share nahi karta. Email sirf internally business kaam ke liye use hota hai, jaise order confirmation aur inquiries ke jawab.",
+    "ideal_context": [
+      "We do not share your email address with external companies or organizations. However, we may use your email address internally for business-related purposes, such as order confirmations, responding to inquiries, providing requested newsletters, and other customer services. If you wish to opt out of receiving email newsletters and information, you can contact us via email, phone, or in writing. In such cases, you will still receive email communications related to any existing or pending orders with us.\n\nOur website may include links to other non-affiliated sites, including those of vendors and service providers. Please be aware that we are not responsible for the privacy practices or content of these external sites. We recommend checking the privacy statements of these sites before providing any information, as their practices may differ from ours."
+    ],
+    "source": "privacy-policy.md"
+  },
+  {
+    "id": "g010",
+    "name": "privacy cookies",
+    "query": "Do you use cookies?",
+    "ideal_answer": "Yes. Cookies are used for the shopping cart, to remember settings such as language, and for authentication. You can control cookies in your browser, and if you reject them some features of the site may be limited.",
+    "ideal_context": [
+      "We utilize technologies such as cookies, beacons, tags, and scripts in collaboration with our marketing partners, affiliates, analytics, and online customer support providers. These technologies serve purposes like analyzing trends, administering the site, tracking users' movements around the site, and gathering demographic information about our user base as a whole. Reports based on the use of these technologies by these companies can be received on both an individual and aggregated basis.\n\nCookies are employed for our shopping cart, to remember users' settings (e.g., language preference), and for authentication. Users have the option to control cookie usage at the individual browser level. If you choose to reject cookies, you can still navigate our site, but certain features or areas may be limited.\n\nWe, along with third-party partners providing specific features on our site or displaying advertising based on your web browsing activity, use Local Storage Objects (LSOs) like HTML 5 to collect and store information. Different browsers may offer their own management tools for removing HTML5 LSOs."
+    ],
+    "source": "privacy-policy.md"
+  },
+  {
+    "id": "g011",
+    "name": "privacy delete data",
+    "query": "How can I delete my personal information?",
+    "ideal_answer": "Make a verifiable consumer request through the contact points on the privacy statement to access, update or delete your information. ToolHoo responds within a reasonable time, not more than 45 days.",
+    "ideal_context": [
+      "We collect customer information as necessary for service provision, business administration, and the commercial purpose of order fulfillment, delivery tracking, return tracking, newsletter delivery, consumer preference tracking, and communication of merchandise offers. When you make a purchase, order a product, subscribe to our newsletter, or use a service we offer, we may request details such as your name, address, phone number, email address, and credit card information. Additionally, our web server automatically gathers information about your site visit, including browser type, viewed pages, and visit time, obtained from your computer, smartphone, or other computing device used to access our websites.\n\nUpon submitting a verifiable consumer request, we will provide you with specific pieces of personal information collected about you. You can access, update, or delete any personal information you've submitted to the website by making a verifiable consumer request through the contact points listed at the bottom of this privacy statements. We will respond to your request within a reasonable timeframe, not exceeding 45 days.\n\nFor the Gift Certificate service, we collect personal information, including the address, name, phone number, and email address of our users' friends. This information is used to send a one-time email or letter containing the gift certificate. We retain this data solely for sending the one-time email and tracking the success of our referral program. Your friend may contact us to request the removal of this information from our database."
+    ],
+    "source": "privacy-policy.md"
+  },
+  {
+    "id": "g012",
+    "name": "privacy collected info",
+    "query": "What personal information do you collect when I buy something?",
+    "ideal_answer": "When you buy, order or subscribe, ToolHoo may ask for your name, address, phone number, email address and credit card information, and the web server also records browser type, pages viewed and visit time.",
+    "ideal_context": [
+      "We collect customer information as necessary for service provision, business administration, and the commercial purpose of order fulfillment, delivery tracking, return tracking, newsletter delivery, consumer preference tracking, and communication of merchandise offers. When you make a purchase, order a product, subscribe to our newsletter, or use a service we offer, we may request details such as your name, address, phone number, email address, and credit card information. Additionally, our web server automatically gathers information about your site visit, including browser type, viewed pages, and visit time, obtained from your computer, smartphone, or other computing device used to access our websites.\n\nUpon submitting a verifiable consumer request, we will provide you with specific pieces of personal information collected about you. You can access, update, or delete any personal information you've submitted to the website by making a verifiable consumer request through the contact points listed at the bottom of this privacy statements. We will respond to your request within a reasonable timeframe, not exceeding 45 days.\n\nFor the Gift Certificate service, we collect personal information, including the address, name, phone number, and email address of our users' friends. This information is used to send a one-time email or letter containing the gift certificate. We retain this data solely for sending the one-time email and tracking the success of our referral program. Your friend may contact us to request the removal of this information from our database."
+    ],
+    "source": "privacy-policy.md"
+  },
+  {
+    "id": "g013",
+    "name": "drill stainless",
+    "query": "Which drill bit material is best for stainless steel?",
+    "ideal_answer": "HSS-Co (cobalt, for example M35) holds its edge at higher temperatures, so it is the better choice for stainless steel and hard alloys.",
+    "ideal_context": [
+      "- HSS (high speed steel): the general purpose choice for mild steel, aluminium, wood and plastic.\n- HSS-Co (cobalt, for example M35): holds its edge at higher temperatures, a better choice for stainless steel and hard alloys.\n- Solid carbide: very hard and rigid, used for hard materials and production work, but brittle, so it needs a rigid machine setup."
+    ],
+    "source": "choosing-a-drill.md"
+  },
+  {
+    "id": "g014",
+    "name": "drill point angle",
+    "query": "What point angle should I use for steel?",
+    "ideal_answer": "Use 135 degrees: the self-centering split point is better for harder materials such as steel and stainless steel. 118 degrees is for soft materials and wood.",
+    "ideal_context": [
+      "- 118 degrees: general purpose, good for soft materials and wood.\n- 135 degrees: self centering split point, better for harder materials such as steel and stainless steel."
+    ],
+    "source": "choosing-a-drill.md"
+  },
+  {
+    "id": "g015",
+    "name": "drill wander",
+    "query": "How do I stop a drill bit from wandering?",
+    "ideal_answer": "Start with a center punch mark, or use a short drill, so the bit does not wander.",
+    "ideal_context": [
+      "- Use slower speeds for harder materials and larger diameters.\n- Use cutting fluid on steel and stainless steel to control heat.\n- Start with a center punch mark, or a short drill, so the bit does not wander.\n- Clear chips often when drilling deep holes."
+    ],
+    "source": "choosing-a-drill.md"
+  }
+]

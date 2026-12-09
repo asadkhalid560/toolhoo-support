@@ -12,3 +12,5 @@ uvicorn>=0.32.0
 pydantic>=2.7.0,<3.0.0
 langgraph>=1.0.0,<2.0.0
 
+# evals (python evals/eval_component.py)
+deepeval>=3.0.0

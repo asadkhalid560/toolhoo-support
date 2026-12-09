@@ -31,10 +31,13 @@ from config import (
     KNOWLEDGE_MAX_CHUNKS,
     KNOWLEDGE_MIN_SIMILARITY,
     KNOWLEDGE_SCORE_BAND,
+    RERANK_CANDIDATES,
+    RERANK_ENABLED,
     SYSTEM_PROMPT,
     TOP_K,
 )
 from gemini import get_embeddings, get_llm
+from reranker import rerank
 
 # Marker source: the reply is already final, so no second model call is needed.
 DIRECT_SOURCE = "direct"
@@ -131,18 +134,24 @@ def sync_knowledge() -> dict:
 
 
 def retrieve_knowledge(question: str, k: int = KNOWLEDGE_MAX_CHUNKS) -> list[Chunk]:
-    """Best knowledge chunks for a question: above the floor and close to the top score."""
+    """Best knowledge chunks for a question.
+
+    Reranker on (RERANK_ENABLED): Chroma returns RERANK_CANDIDATES chunks, Gemini keeps
+    the best k (reranker.py). Reranker off: only chunks close to the top score are kept.
+    """
     if not _knowledge_synced:
         sync_knowledge()
     store = _knowledge_store()
     if store._collection.count() == 0:
         return []
-    results = store.similarity_search_with_score(question, k=k)
+    results = store.similarity_search_with_score(
+        question, k=max(RERANK_CANDIDATES, k) if RERANK_ENABLED else k)
     best = max((1.0 - float(d) for _, d in results), default=0.0)
     chunks = []
     for doc, dist in results:
         similarity = 1.0 - float(dist)
-        if similarity >= KNOWLEDGE_MIN_SIMILARITY and similarity >= best - KNOWLEDGE_SCORE_BAND:
+        in_band = RERANK_ENABLED or similarity >= best - KNOWLEDGE_SCORE_BAND
+        if similarity >= KNOWLEDGE_MIN_SIMILARITY and in_band:
             meta = doc.metadata or {}
             chunks.append(Chunk(
                 source=meta.get("source", "unknown"),
@@ -150,7 +159,7 @@ def retrieve_knowledge(question: str, k: int = KNOWLEDGE_MAX_CHUNKS) -> list[Chu
                 similarity=similarity,
                 text=doc.page_content,
             ))
-    return chunks
+    return rerank(question, chunks, top_n=k) if RERANK_ENABLED else chunks
 
 
 # --------------------------------------------------------------------------

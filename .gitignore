@@ -7,3 +7,5 @@ chroma_db/
 .env.bak*
 *.bak
 knowledge_db/
+rerank_cache/
+LangGraph chatbot explanation - Claude_files/

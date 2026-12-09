@@ -1,0 +1,377 @@
+{
+  "hyperparameters": {
+    "chat_model": "gemini-3.1-flash-lite",
+    "judge_model": "gemini-3.1-flash-lite",
+    "chunk_size": 1200,
+    "chunk_overlap": 200,
+    "knowledge_max_chunks": 3,
+    "knowledge_min_similarity": 0.5,
+    "threshold": 0.7,
+    "relevancy_threshold": 0.5,
+    "golden_rows": 15
+  },
+  "pipeline": [
+    {
+      "name": "return days en",
+      "question": "How many days do I have to return an item?",
+      "metrics": {
+        "ContextualRelevancy": {
+          "score": 0.05,
+          "passed": false,
+          "reason": "The score is 0.05 because while the context contains the relevant statement 'ToolHoo will accept a return for a refund or exchange on products in new or unused condition within 7 days of delivery,' the vast majority of the provided information consists of irrelevant details regarding shipping, eligibility, and processing steps that do not address the return timeframe."
+        },
+        "Faithfulness": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the actual output is perfectly aligned with the retrieval context, demonstrating excellent accuracy and faithfulness!"
+        },
+        "AnswerRelevancy": {
+          "score": 0.5,
+          "passed": false,
+          "reason": "The score is 0.50 because the response includes unnecessary procedural details about return conditions instead of directly stating the specific timeframe requested."
+        }
+      },
+      "answer": "Aap apna item delivery ke 7 days ke andar return kar sakte hain, basharte ke woh nayi aur unused condition mein ho [1].",
+      "retrieved_chunks": 3
+    },
+    {
+      "name": "return days roman",
+      "question": "return kitne din mein ho sakta hai?",
+      "metrics": {
+        "ContextualRelevancy": {
+          "score": 0.111,
+          "passed": false,
+          "reason": "The score is 0.11 because while the context mentions a '7 days' return window, the majority of the provided information focuses on irrelevant details like 'product condition requirements', 'shipping procedures', and 'refund conditions' rather than directly answering the user's query about the return timeframe."
+        },
+        "Faithfulness": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the actual output is perfectly aligned with the retrieval context, demonstrating excellent accuracy and faithfulness!"
+        },
+        "AnswerRelevancy": {
+          "score": 0.125,
+          "passed": false,
+          "reason": "The score is 0.12 because the response is heavily cluttered with irrelevant procedural instructions like packaging, labeling, and contact details instead of directly answering the user's question about the return timeframe."
+        }
+      },
+      "answer": "Aap apna product delivery ke 7 din ke andar return kar sakte hain, basharte ke woh nayi aur unused condition mein ho [1].\n\nReturn karne ka tareeqa yeh hai:\n1. **Request submit karein:** Return Policy page par \"Submit a request\" button par click karke form bharein [2].\n2. **Authorization hasil karein:** Aapko 24-72 ghanton mein return authorization (RA) form aur shipping label mil jayega [2].\n3. **Wapas bhejein:** Print kiya hua shipping label aur RA form box ke bahar lagayein [2].\n4. **Refund:** Jab product wapas mil jayega aur check ho jayega, tab aapka refund issue kar diya jayega [2].\n\nZaroori note: Package par apna order number aur return tracking number zaroor likhein [1]. Agar aapko mazeed madad chahiye, toh aap +923707070786 par call kar sakte hain ya info@ToolHoo.com par email kar sakte hain [3].",
+      "retrieved_chunks": 3
+    },
+    {
+      "name": "return steps",
+      "question": "How do I start a return?",
+      "metrics": {
+        "ContextualRelevancy": {
+          "score": 0.783,
+          "passed": true,
+          "reason": "The score is 0.78 because the context provides clear instructions like 'click the \"Submit a request\" button' to initiate a return, though it is slightly cluttered with irrelevant details regarding refund outcomes, rejection consequences, and office locations."
+        },
+        "Faithfulness": {
+          "score": 0.714,
+          "passed": true,
+          "reason": "The score is 0.71 because the actual output incorrectly claims that a return address is provided and erroneously asserts the availability of phone and email support, neither of which are supported by the provided context."
+        },
+        "AnswerRelevancy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the response is perfectly relevant and directly addresses the user's question with clear, helpful information!"
+        }
+      },
+      "answer": "Return start karne ke liye aap ye steps follow karein:\n\n1. **Submit a request:** ToolHoo ki Return Policy page par jayein aur \"Submit a request\" button par click karke form fill karein [1].\n2. **Receive authorization:** Aapko 24-72 ghanton ke andar ek return authorization (RA) form, return address, aur shipping label milega [1].\n3. **Ship it back:** Diye gaye UPS shipping label aur RA form ko box ke bahar attach karke parcel ship kar dein [1]. \n\n**Zaroori baatein:**\n* Item ka original packaging, tags, aur accessories ke saath hona zaroori hai [2].\n* Package par apna order number aur return tracking number zaroor likhein taake processing mein koi rukawat na aaye [2].\n* Refund tabhi issue hoga jab merchandise mil jaye aur wo satisfactory condition mein ho [1].\n\nAgar aapko mazeed madad chahiye, toh aap 24/7 live chat, phone (+923707070786), ya email (info@ToolHoo.com) ke zariye rabta kar sakte hain [3].",
+      "retrieved_chunks": 3
+    },
+    {
+      "name": "return authorization time",
+      "question": "How long does it take to get the return authorization?",
+      "metrics": {
+        "ContextualRelevancy": {
+          "score": 0.053,
+          "passed": false,
+          "reason": "The score is 0.05 because while the context contains the specific answer that 'This may take 24-72 hours' to receive a return authorization, the vast majority of the provided retrieval context consists of irrelevant information regarding shipping labels, refund processes, and contact details that do not address the user's question."
+        },
+        "Faithfulness": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the actual output is perfectly aligned with the retrieval context, demonstrating excellent accuracy and faithfulness!"
+        },
+        "AnswerRelevancy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the response is perfectly relevant and directly addresses the user's question with clarity and precision. Great job!"
+        }
+      },
+      "answer": "Return authorization (RA) form milne mein 24 se 72 ghante lag sakte hain [1].",
+      "retrieved_chunks": 3
+    },
+    {
+      "name": "return shipping fee",
+      "question": "Who pays for return shipping?",
+      "metrics": {
+        "ContextualRelevancy": {
+          "score": 0.333,
+          "passed": false,
+          "reason": "The score is 0.33 because while the context contains relevant details like 'Coordination of return shipping is the responsibility of the client' and 'A prepaid shipping label will be provided', the majority of the provided statements, such as 'Live chat is available 24/7' and 'Head office: Office # 5', are entirely unrelated to the cost of return shipping."
+        },
+        "Faithfulness": {
+          "score": 0.75,
+          "passed": true,
+          "reason": "The score is 0.75 because the actual output incorrectly claims that ToolHoo provides a prepaid shipping label for returns in Pakistan, whereas the context explicitly states that clients are responsible for coordinating their own return shipping."
+        },
+        "AnswerRelevancy": {
+          "score": 0.75,
+          "passed": true,
+          "reason": "The score is 0.75 because while the response addresses the core question, it includes unnecessary contact information that does not directly answer who is responsible for return shipping costs."
+        }
+      },
+      "answer": "Return shipping fees depend on the reason for the return:\n\n*   **Vendor Error:** If ToolHoo makes an error, a prepaid shipping label will be provided to you [1].\n*   **Other Reasons (within Pakistan):** If the return is not due to a vendor error, the cost of the initial shipping charge and a return fee will be deducted from your refund. A prepaid shipping label will still be provided [1].\n*   **Freight/International Returns:** Coordination of return shipping is the responsibility of the client [1].\n\nIf you have further questions regarding specific shipping costs, you can contact support via live chat on the website, call +923707070786, or email info@ToolHoo.com [1].",
+      "retrieved_chunks": 3
+    },
+    {
+      "name": "return rejected",
+      "question": "What happens if my return is rejected?",
+      "metrics": {
+        "ContextualRelevancy": {
+          "score": 0.267,
+          "passed": false,
+          "reason": "The score is 0.27 because while the context contains specific information stating 'the item will be delivered back to you' if a return is rejected, the majority of the provided text focuses on general return policies, shipping instructions, and eligibility criteria that are irrelevant to the specific consequences of a rejection."
+        },
+        "Faithfulness": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the actual output is perfectly aligned with the retrieval context, demonstrating excellent accuracy and faithfulness!"
+        },
+        "AnswerRelevancy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the response is perfectly relevant, accurate, and directly addresses the user's question about rejected returns with clarity!"
+        }
+      },
+      "answer": "Agar aapka return request reject ho jata hai, toh ToolHoo ke paas refund request ko reject karne ka haq hai [1]. \n\nIske baad ka process ye hai:\n1. Reject hone par, item aapko wapas deliver kar diya jayega [1].\n2. Delivery mein 4 se 6 din ka waqt lag sakta hai [1].\n3. Agar 3 baar delivery ki koshish nakaam (failed) hoti hai, toh item ko scrap kar diya jayega aur koi refund nahi milega [1].\n\nAgar aapko mazeed maloomat chahiye ya koi aur sawal hai, toh aap website par 24/7 live chat kar sakte hain, +923707070786 par call kar sakte hain, ya info@ToolHoo.com par email kar sakte hain [3].",
+      "retrieved_chunks": 3
+    },
+    {
+      "name": "return contact",
+      "question": "How can I contact ToolHoo about returns and orders?",
+      "metrics": {
+        "ContextualRelevancy": {
+          "score": 0.533,
+          "passed": true,
+          "reason": "The score is 0.53 because while the context provides specific contact details like 'Phone: +923707070786' and 'Email: info@ToolHoo.com', a significant portion of the provided text focuses on 'return policies' and 'return procedures' rather than answering how to contact the company."
+        },
+        "Faithfulness": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the actual output is perfectly aligned with the retrieval context, demonstrating excellent accuracy and faithfulness!"
+        },
+        "AnswerRelevancy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the response directly and accurately addresses the user's inquiry about contacting ToolHoo, with no irrelevant information included."
+        }
+      },
+      "answer": "Aap ToolHoo se returns aur orders ke liye niche diye gaye zariye se rabta kar sakte hain [1]:\n\n*   **Live chat:** Website par 24/7 available hai.\n*   **Phone:** +923707070786\n*   **Email:** info@ToolHoo.com\n*   **Head office:** Office # 5, Muslim Market, Rehman Street, # 6, 86-Railway Road, Lahore 54000, Pakistan.",
+      "retrieved_chunks": 3
+    },
+    {
+      "name": "privacy sell data",
+      "question": "Do you sell my personal data to third parties?",
+      "metrics": {
+        "ContextualRelevancy": {
+          "score": 0.5,
+          "passed": true,
+          "reason": "The score is 0.50 because while the context explicitly states 'We do not trade or sell the personal information collected from you', it is heavily diluted by irrelevant information regarding 'marketing and tracking', 'communication preferences', and 'opt-out' procedures that do not address the core question."
+        },
+        "Faithfulness": {
+          "score": 0.8,
+          "passed": true,
+          "reason": "The score is 0.80 because the actual output failed to mention that information is also utilized to enhance services, refine marketing, and optimize site functionality, limiting the scope to only managing services, administering accounts, and authorized transactions."
+        },
+        "AnswerRelevancy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the response directly and accurately addresses the user's inquiry about data privacy with complete clarity and relevance."
+        }
+      },
+      "answer": "Nahi, hum aapki personal information kisi bhi individual, entity, ya third party ko nahi bechte aur na hi trade karte hain [1]. \n\nHum aapki personal details ko sirf aapki services manage karne, account administer karne, aur authorized transactions ke liye istemal karte hain [1]. Hum aapka telephone number bhi kisi aur company ya organization ko share, rent, ya sell nahi karte [2]. \n\nSirf kanooni zaroorat (jaise court order ya legal process) ya company ke merger/acquisition ki surat mein hi humein aapki information disclose karni pad sakti hai [2].",
+      "retrieved_chunks": 3
+    },
+    {
+      "name": "privacy email roman",
+      "question": "kya aap mera email kisi ko dete hain?",
+      "metrics": {
+        "ContextualRelevancy": {
+          "score": 0.6,
+          "passed": true,
+          "reason": "The score is 0.60 because while the context contains highly relevant statements like 'We do not share your email address with external companies or organizations' and 'We do not trade or sell the personal information collected from you,' it is cluttered with irrelevant information regarding 'non-affiliated sites,' 'testimonials,' and 'mailing addresses' that do not directly address the user's specific inquiry."
+        },
+        "Faithfulness": {
+          "score": 0.75,
+          "passed": true,
+          "reason": "The score is 0.75 because the actual output incorrectly claims that the company uses email addresses for tracking orders, whereas the context specifies they are only used for order confirmations and responding to inquiries."
+        },
+        "AnswerRelevancy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the response is perfectly relevant and directly addresses the user's question about email privacy with clarity and accuracy."
+        }
+      },
+      "answer": "Nahi, hum aapka email address kisi bhi external company ya organization ke saath share nahi karte hain [1].\n\nHum aapka email address sirf internal business purposes ke liye istemal karte hain, jaise ki:\n* Order confirmations [1]\n* Inquiries ka jawab dena [1]\n* Newsletters aur information bhejna [1, 2]\n* Order track aur confirm karna [2]\n\nAgar aap newsletters ya information emails se opt-out karna chahte hain, toh aap humein email, phone, ya likhit roop (writing) mein contact kar sakte hain [1]. Yaad rakhein ki opt-out karne ke baad bhi aapko apne existing ya pending orders se related emails milti rahengi [1].",
+      "retrieved_chunks": 3
+    },
+    {
+      "name": "privacy cookies",
+      "question": "Do you use cookies?",
+      "metrics": {
+        "ContextualRelevancy": {
+          "score": 0.714,
+          "passed": true,
+          "reason": "The score is 0.71 because while the context explicitly confirms that 'we utilize technologies such as cookies' and explains their specific functions, it also includes extraneous information about 'Local Storage Objects' and 'log files' that is not directly relevant to the user's inquiry."
+        },
+        "Faithfulness": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the actual output is perfectly aligned with the retrieval context, demonstrating excellent accuracy and faithfulness!"
+        },
+        "AnswerRelevancy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the response is perfectly relevant and directly addresses the user's question with clarity and precision."
+        }
+      },
+      "answer": "Haan, hum cookies ka istemal karte hain. Cookies ka maqsad ye hai:\n\n*   Shopping cart ko manage karna [1].\n*   Users ki settings (jaise language preference) ko yaad rakhna [1].\n*   Authentication ke liye [1].\n\nAap apni browser settings ke zariye cookies ko control kar sakte hain. Agar aap cookies ko reject karte hain, toh aap hamari site browse kar sakte hain, lekin ho sakta hai ke kuch features ya areas limited ho jayein [1].\n\nIske ilawa, hamare third-party partners bhi cookies ka istemal karte hain taake aapki browsing activity ke mutabiq ads dikhaye ja sakein [2]. Agar aap interest-based ads nahi chahte, toh aap privacy page par diye gaye opt-out link par click kar sakte hain [2].",
+      "retrieved_chunks": 2
+    },
+    {
+      "name": "privacy delete data",
+      "question": "How can I delete my personal information?",
+      "metrics": {
+        "ContextualRelevancy": {
+          "score": 0.176,
+          "passed": false,
+          "reason": "The score is 0.18 because while the context contains a relevant statement about how to 'delete any personal information' via a 'verifiable consumer request,' the vast majority of the provided text focuses on irrelevant topics like 'the right to be informed,' 'data collection purposes,' and 'privacy policy changes,' which do not address the user's specific request."
+        },
+        "Faithfulness": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the actual output is perfectly aligned with the retrieval context, demonstrating excellent accuracy and faithfulness!"
+        },
+        "AnswerRelevancy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the response is perfectly relevant and directly addresses the user's inquiry with helpful information!"
+        }
+      },
+      "answer": "Aap apni personal information delete karne ke liye ek \"Verifiable Consumer Request\" submit kar sakte hain [3]. \n\nIs process ke liye ye steps follow karein:\n\n1. Aapko website par diye gaye contact points (jo privacy statement ke bottom mein hain) ke zariye request submit karni hogi [3].\n2. Request milne ke baad, hum reasonable timeframe ke andar, jo 45 days se zyada nahi hoga, aapki request par amal karenge [3].\n\nAgar aapko contact points milne mein mushkil ho rahi hai ya koi aur sawal hai, toh please human support se rabta karein.",
+      "retrieved_chunks": 3
+    },
+    {
+      "name": "privacy collected info",
+      "question": "What personal information do you collect when I buy something?",
+      "metrics": {
+        "ContextualRelevancy": {
+          "score": 0.647,
+          "passed": true,
+          "reason": "The score is 0.65 because while the context explicitly lists collected data like 'name, address, phone number, email address, and credit card information,' a significant portion of the provided text focuses on irrelevant administrative procedures, such as 'the process of accessing data' and 'notification procedures during business transitions,' rather than directly addressing the user's specific question about purchase-related data collection."
+        },
+        "Faithfulness": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the actual output is perfectly aligned with the retrieval context, demonstrating excellent accuracy and faithfulness!"
+        },
+        "AnswerRelevancy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the response is perfectly relevant, accurate, and directly addresses the user's inquiry about data collection practices."
+        }
+      },
+      "answer": "Jab aap koi cheez khareedte hain, toh hum aapse darj-zail tafseelat (details) maang sakte hain:\n\n*   Aapka naam [1]\n*   Address [1]\n*   Phone number [1]\n*   Email address [1]\n*   Credit card ki maloomat [1]\n\nIske ilawa, hamara web server aapke site visit ke baare mein khud-ba-khud maloomat jama karta hai, jaise ke browser type, dekhe gaye pages, aur visit ka waqt [1].",
+      "retrieved_chunks": 3
+    },
+    {
+      "name": "drill stainless",
+      "question": "Which drill bit material is best for stainless steel?",
+      "metrics": {
+        "ContextualRelevancy": {
+          "score": 0.214,
+          "passed": false,
+          "reason": "The score is 0.21 because while the context correctly identifies 'HSS-Co (cobalt)' and '135 degrees' as suitable for stainless steel, the vast majority of the provided information focuses on irrelevant topics like 'soft materials and wood', 'cutting fluid', and general drilling techniques rather than specific material recommendations."
+        },
+        "Faithfulness": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the actual output is perfectly aligned with the retrieval context, demonstrating excellent accuracy and faithfulness!"
+        },
+        "AnswerRelevancy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the response is perfectly accurate and directly addresses the question with no irrelevant information. Great job providing a clear and helpful answer!"
+        }
+      },
+      "answer": "Stainless steel ke liye ye drill bit materials behtar hain:\n\n*   **HSS-Co (cobalt, maslan M35):** Ye zyada temperatures par apna edge barqarar rakhta hai aur stainless steel aur sakht alloys ke liye behtar choice hai [2].\n*   **Solid carbide:** Ye bahut sakht aur rigid hota hai, isliye ise sakht materials aur production work ke liye istemal kiya jata hai [2].\n\nIske ilawa, stainless steel par kaam karte waqt cutting fluid ka istemal zaroor karein taake heat ko control kiya ja sake [1].",
+      "retrieved_chunks": 2
+    },
+    {
+      "name": "drill point angle",
+      "question": "What point angle should I use for steel?",
+      "metrics": {
+        "ContextualRelevancy": {
+          "score": 0.25,
+          "passed": false,
+          "reason": "The score is 0.25 because while the context correctly identifies that '135 degrees' is 'better for harder materials such as steel', the majority of the provided information focuses on irrelevant topics like 'slower speeds', 'cutting fluid', and '118 degrees' for 'soft materials and wood'."
+        },
+        "Faithfulness": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the actual output is perfectly aligned with the retrieval context, demonstrating excellent accuracy and faithfulness!"
+        },
+        "AnswerRelevancy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the response is perfectly accurate and directly addresses the question about point angles for steel with helpful, relevant information."
+        }
+      },
+      "answer": "Steel ke liye aapko 135 degrees ka point angle use karna chahiye. Yeh ek self-centering split point hota hai jo sakht materials (harder materials) jaise steel aur stainless steel ke liye behtar hai [1, 2].",
+      "retrieved_chunks": 2
+    },
+    {
+      "name": "drill wander",
+      "question": "How do I stop a drill bit from wandering?",
+      "metrics": {
+        "ContextualRelevancy": {
+          "score": 0.231,
+          "passed": false,
+          "reason": "The score is 0.23 because while the context provides helpful tips like 'Start with a center punch mark' and mentions 'self centering split point' bits, the vast majority of the provided information focuses on irrelevant topics such as 'material suitability,' 'heat resistance,' and 'surface coatings' rather than addressing the user's specific question about preventing drill bit wandering."
+        },
+        "Faithfulness": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the actual output is perfectly aligned with the retrieval context, demonstrating excellent accuracy and faithfulness!"
+        },
+        "AnswerRelevancy": {
+          "score": 1.0,
+          "passed": true,
+          "reason": "The score is 1.00 because the response is perfectly relevant and provides clear, actionable advice for preventing drill bit wandering!"
+        }
+      },
+      "answer": "Drill bit ko wander karne se rokne ke liye aap ye steps follow kar sakte hain:\n\n1. Drill shuru karne se pehle ek center punch mark ka istemal karein [1].\n2. Ya phir ek chhota drill bit (short drill) istemal karein [1].",
+      "retrieved_chunks": 2
+    }
+  ],
+  "pipeline_summary": {
+    "AnswerRelevancy": {
+      "average": 0.892,
+      "passed": 13,
+      "total": 15
+    },
+    "ContextualRelevancy": {
+      "average": 0.364,
+      "passed": 6,
+      "total": 15
+    },
+    "Faithfulness": {
+      "average": 0.934,
+      "passed": 15,
+      "total": 15
+    }
+  }
+}
