@@ -18,7 +18,7 @@ from pydantic import BaseModel
 
 from config import CHAT_MODEL
 from gemini import MissingKey
-from rag import HISTORY_TURNS, answer_stream, get_collection, retrieve, backend_status, visible_sources
+from rag import HISTORY_TURNS, answer_stream, backend_status, retrieve, visible_sources
 
 BASE_DIR = Path(__file__).parent
 STATIC = BASE_DIR / "static"

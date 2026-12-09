@@ -1,16 +1,41 @@
-"""Simplified LangChain retrieval + answer generation pipeline."""
+"""RAG pipeline: knowledge base (Chroma) + retrieval/routing + answer generation.
 
+Everything the chatbot needs for retrieval lives in this one file:
+
+    1. Knowledge base   sync_knowledge(), retrieve_knowledge()   knowledge/*.md -> Chroma (knowledge_db/)
+    2. Retrieval        retrieve()   the router (products.py) picks one of three branches:
+                                       products  -> product API
+                                       knowledge -> retrieve_knowledge()  (policies, know-how)
+                                       direct    -> greeting / off-topic, ready-made reply
+    3. Generation       answer(), answer_stream()   Gemini answers from the retrieved context
+"""
+
+import hashlib
 import json
+import threading
 from dataclasses import dataclass
 from functools import lru_cache
+
 from langchain_chroma import Chroma
+from langchain_core.documents import Document
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from config import CHROMA_DIR, COLLECTION_NAME, SYSTEM_PROMPT, TOP_K, DATA_SOURCE
+from config import (
+    CHUNK_OVERLAP,
+    CHUNK_SIZE,
+    KNOWLEDGE_COLLECTION,
+    KNOWLEDGE_DB,
+    KNOWLEDGE_DIR,
+    KNOWLEDGE_MAX_CHUNKS,
+    KNOWLEDGE_MIN_SIMILARITY,
+    KNOWLEDGE_SCORE_BAND,
+    SYSTEM_PROMPT,
+    TOP_K,
+)
 from gemini import get_embeddings, get_llm
 
-MIN_SIMILARITY = 0.25
 # Marker source: the reply is already final, so no second model call is needed.
 DIRECT_SOURCE = "direct"
 HISTORY_TURNS = 6
@@ -26,6 +51,7 @@ ANSWER_PROMPT = ChatPromptTemplate.from_messages(
 
 @dataclass
 class Source:
+    """One piece of context handed to the generator (and shown to the user as a source)."""
     n: int
     source: str
     chunk: int
@@ -34,99 +60,125 @@ class Source:
 
 
 # --------------------------------------------------------------------------
-# Vector Store & Retrieval
+# 1. Knowledge base (Chroma): store policies and buying know-how
+#
+# The index is built from ./knowledge on first use and kept in sync afterwards:
+# chunk ids are content hashes, so unchanged text is never re-embedded, edited
+# text is replaced and removed text is deleted. A fresh deploy (empty Chroma
+# folder) therefore rebuilds itself automatically.
 # --------------------------------------------------------------------------
 
+_knowledge_lock = threading.Lock()
+_knowledge_synced = False
+
+
+@dataclass
+class Chunk:
+    source: str
+    chunk: int
+    similarity: float
+    text: str
+
+
 @lru_cache(maxsize=1)
-def _cached_vectorstore() -> Chroma:
-    """Connect to the persistent Chroma database."""
+def _knowledge_store() -> Chroma:
     return Chroma(
-        collection_name=COLLECTION_NAME,
+        collection_name=KNOWLEDGE_COLLECTION,
         embedding_function=get_embeddings(),
-        persist_directory=str(CHROMA_DIR),
+        persist_directory=str(KNOWLEDGE_DB),
         collection_metadata={"hnsw:space": "cosine"},
     )
 
 
-
-
-
-
-def get_vectorstore(reset: bool = False) -> Chroma:
-    store = _cached_vectorstore()
-    if reset:
-        store.reset_collection()
-    return store
-
-
-def get_collection():
-    return get_vectorstore()._collection
-
-
-def drop_index_cache() -> None:
-    _cached_vectorstore.cache_clear()
-
-
-def get_record_manager() -> 'SQLRecordManager':
-    from langchain_classic.indexes import SQLRecordManager
-
-    CHROMA_DIR.mkdir(parents=True, exist_ok=True)
-    db_path = (CHROMA_DIR / "record_manager.sqlite").resolve().as_posix()
-    manager = SQLRecordManager(
-        f"chroma/{COLLECTION_NAME}", db_url=f"sqlite:///{db_path}"
+def _load_knowledge_chunks() -> tuple[list[Document], list[str]]:
+    splitter = RecursiveCharacterTextSplitter(
+        chunk_size=CHUNK_SIZE,
+        chunk_overlap=CHUNK_OVERLAP,
+        separators=["\n## ", "\n\n", "\n", ". ", " ", ""],
     )
-    manager.create_schema()
-    return manager
+    docs: list[Document] = []
+    ids: list[str] = []
+    for path in sorted(KNOWLEDGE_DIR.glob("*")):
+        if path.suffix.lower() not in {".md", ".txt"}:
+            continue
+        text = path.read_text(encoding="utf-8-sig").strip()
+        if not text:
+            continue
+        for i, piece in enumerate(splitter.split_text(text)):
+            docs.append(Document(page_content=piece, metadata={"source": path.name, "chunk": i}))
+            ids.append(hashlib.sha1(f"{path.name}\n{piece}".encode("utf-8")).hexdigest())
+    return docs, ids
 
 
-def backend_status() -> dict:
-    if DATA_SOURCE == "mysql_api":
-        from products import api_get
-        return {"source": "Local MySQL / Laravel API", "count": api_get("catalog")["product_count"]}
-    return {"source": "Documents", "count": get_collection().count()}
+def sync_knowledge() -> dict:
+    """Bring the Chroma collection in line with ./knowledge. Safe to call repeatedly."""
+    global _knowledge_synced
+    with _knowledge_lock:
+        store = _knowledge_store()
+        docs, ids = _load_knowledge_chunks()
+        existing = set(store.get()["ids"])
+        wanted = set(ids)
+
+        stale = list(existing - wanted)
+        if stale:
+            store.delete(ids=stale)
+
+        new = [(d, i) for d, i in zip(docs, ids) if i not in existing]
+        if new:
+            store.add_documents([d for d, _ in new], ids=[i for _, i in new])
+        _knowledge_synced = True
+        return {"added": len(new), "deleted": len(stale), "total": len(wanted)}
 
 
-def retrieve(question: str, top_k: int = TOP_K, history: list[dict] | None = None) -> list[Source]:
-    """Retrieve top-matching document chunks above the similarity threshold."""
-    if DATA_SOURCE == "mysql_api":
-        from products import route_question
-        routed = route_question(question, history, limit=top_k)
-        if routed["kind"] == "direct":
-            return [Source(n=0, source=DIRECT_SOURCE, chunk=0, similarity=1.0, text=routed["reply"])]
-        if routed["kind"] == "knowledge":
-            return [Source(n=i, source=c["source"], chunk=c["chunk"],
-                           similarity=c["similarity"], text=c["text"])
-                    for i, c in enumerate(routed["chunks"], start=1)]
-        return [Source(n=1, source="Local MySQL / Laravel API", chunk=0,
-                       similarity=1.0, text=json.dumps(routed["result"], ensure_ascii=False))]
-    store = get_vectorstore()
-    collection = store._collection
-    
-    if collection.count() == 0:
+def retrieve_knowledge(question: str, k: int = KNOWLEDGE_MAX_CHUNKS) -> list[Chunk]:
+    """Best knowledge chunks for a question: above the floor and close to the top score."""
+    if not _knowledge_synced:
+        sync_knowledge()
+    store = _knowledge_store()
+    if store._collection.count() == 0:
         return []
-
-    # Chroma cosine distance to similarity conversion: similarity = 1 - distance
-    results = store.similarity_search_with_score(question, k=min(top_k, collection.count()))
-    
-    sources = []
+    results = store.similarity_search_with_score(question, k=k)
+    best = max((1.0 - float(d) for _, d in results), default=0.0)
+    chunks = []
     for doc, dist in results:
         similarity = 1.0 - float(dist)
-        if similarity >= MIN_SIMILARITY:
+        if similarity >= KNOWLEDGE_MIN_SIMILARITY and similarity >= best - KNOWLEDGE_SCORE_BAND:
             meta = doc.metadata or {}
-            sources.append(
-                Source(
-                    n=len(sources) + 1,
-                    source=meta.get("source", "unknown"),
-                    chunk=int(meta.get("chunk", 0) or 0),
-                    similarity=similarity,
-                    text=doc.page_content,
-                )
-            )
-    return sources
+            chunks.append(Chunk(
+                source=meta.get("source", "unknown"),
+                chunk=int(meta.get("chunk", 0) or 0),
+                similarity=similarity,
+                text=doc.page_content,
+            ))
+    return chunks
 
 
 # --------------------------------------------------------------------------
-# Context & Answer Generation
+# 2. Retrieval: route the question, then fetch its context
+# --------------------------------------------------------------------------
+
+def backend_status() -> dict:
+    from products import api_get
+    return {"source": "Local MySQL / Laravel API", "count": api_get("catalog")["product_count"]}
+
+
+def retrieve(question: str, top_k: int = TOP_K, history: list[dict] | None = None) -> list[Source]:
+    """Route the question (products.py), then return the context for the chosen branch."""
+    from products import route_question  # imported here: products.py imports this module
+
+    routed = route_question(question, history, limit=top_k)
+    if routed["kind"] == "direct":
+        return [Source(n=0, source=DIRECT_SOURCE, chunk=0, similarity=1.0, text=routed["reply"])]
+    if routed["kind"] == "knowledge":
+        return [Source(n=i, source=c["source"], chunk=c["chunk"],
+                       similarity=c["similarity"], text=c["text"])
+                for i, c in enumerate(routed["chunks"], start=1)]
+    return [Source(n=1, source="Local MySQL / Laravel API", chunk=0,
+                   similarity=1.0, text=json.dumps(routed["result"], ensure_ascii=False))]
+
+
+# --------------------------------------------------------------------------
+# 3. Context & answer generation
 # --------------------------------------------------------------------------
 
 def _format_history(history: list[dict]) -> list:
@@ -151,18 +203,17 @@ def visible_sources(sources: list[Source]) -> list[Source]:
 
 
 def answer(question: str, history: list[dict] | None = None) -> tuple[str, list[Source]]:
-    # 1. Search relevant documents
+    # 1. Retrieve the context for this question
     sources = retrieve(question, history=history)
     if is_direct(sources):
         return sources[0].text, []
-    
+
     # 2. Convert retrieved documents into a text context
     if sources:
         context = "\n\n".join(f"[{s.n}] (from {s.source})\n{s.text}" for s in sources)
     else:
         context = "(no matching documentation was found)"
     # 3. Connect prompt template with Gemini model
-
     chain = ANSWER_PROMPT | get_llm()
 
     # 4. Execute the chain using inputs
@@ -175,7 +226,7 @@ def answer(question: str, history: list[dict] | None = None) -> tuple[str, list[
         }
     )
 
-    # 5. Return generated answer and retrieved sources    
+    # 5. Return generated answer and retrieved sources
     return _response_text(response.content), sources
 
 
@@ -213,25 +264,24 @@ def answer_stream(question: str, sources: list[Source], history: list[dict] | No
 if __name__ == "__main__":
     chat_history: list[dict] = []
     print("Support bot ready. Press Ctrl+C to exit.\n")
-    
+
     while True:
         try:
             user_input = input("You: ").strip()
         except (EOFError, KeyboardInterrupt):
             break
-            
+
         if not user_input:
             continue
-            
+
         bot_reply, used_sources = answer(user_input, chat_history)
         print(f"\nBot: {bot_reply}")
-        
+
         if used_sources:
             print("Sources: " + ", ".join(f"[{s.n}] {s.source}" for s in used_sources))
         print()
-        
+
         chat_history.extend([
             {"role": "user", "content": user_input},
             {"role": "assistant", "content": bot_reply},
         ])
-

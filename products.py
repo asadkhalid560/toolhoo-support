@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 
 from config import TOOLHOO_API_URL
 from gemini import get_llm
-from knowledge import search as search_knowledge
+from rag import retrieve_knowledge
 
 FALLBACK_REPLY = (
     "I can help with ToolHoo products: prices, specifications and stock. "
@@ -43,7 +43,9 @@ class ProductSearch(BaseModel):
         description="product_search: any question about products, tools, sizes, prices, stock, "
         "brands or a follow-up to such a question. knowledge: store policies and general know-how "
         "not tied to one product's price or stock (returns, refunds, shipping, delivery, payment, "
-        "warranty, how to choose or use a drill bit). chitchat: greetings, thanks, who/what are you. "
+        "warranty, how to choose or use a drill bit) and the store's own privacy and data "
+        "practices (cookies, tracking, personal data, email sharing, account data). "
+        "Anything about the store's own policies is knowledge, never off_topic. chitchat: greetings, thanks, who/what are you. "
         "off_topic: anything unrelated to the store. When in doubt, choose product_search."
     )
     reply: str | None = Field(
@@ -123,7 +125,7 @@ def _fetch(state: _State) -> dict:
 
 
 def _knowledge(state: _State) -> dict:
-    chunks = search_knowledge(state["question"])
+    chunks = retrieve_knowledge(state["question"])
     return {"outcome": {"kind": "knowledge", "chunks": [
         {"source": c.source, "chunk": c.chunk, "similarity": c.similarity, "text": c.text}
         for c in chunks

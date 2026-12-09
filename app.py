@@ -4,7 +4,7 @@ import streamlit as st
 
 from config import CHAT_MODEL, TOP_K
 from gemini import MissingKey
-from rag import answer_stream, drop_index_cache, get_collection, retrieve, backend_status, visible_sources
+from rag import answer_stream, backend_status, retrieve, sync_knowledge, visible_sources
 
 st.set_page_config(page_title="Technical Support Assistant", page_icon="🛠️")
 st.title("🛠️ Technical Support Assistant")
@@ -36,7 +36,7 @@ with st.sidebar:
         "Local MySQL mode fetches fresh product data for every question."
     )
     if st.button("Reload index", type="primary"):
-        drop_index_cache()
+        sync_knowledge()
         load_backend.clear()
         st.rerun()
     if st.button("Clear conversation"):
