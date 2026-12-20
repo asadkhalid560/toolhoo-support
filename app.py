@@ -65,7 +65,20 @@ for message in st.session_state.messages:
         if message.get("sources"):
             show_sources(message["sources"])
 
-if prompt := st.chat_input("Ask a technical question..."):
+# Ready-made questions: shown while the chat is empty, one click sends the question.
+EXAMPLE_QUESTIONS = [
+    "Which drill sizes do you have?",
+    "What is the return time of an order?",
+]
+
+clicked = None
+if not st.session_state.messages:
+    st.caption("Try one of these:")
+    for column, example in zip(st.columns(len(EXAMPLE_QUESTIONS)), EXAMPLE_QUESTIONS):
+        if column.button(example, key=f"example-{example}", use_container_width=True):
+            clicked = example
+
+if prompt := (st.chat_input("Ask a technical question...") or clicked):
     st.session_state.messages.append({"role": "user", "content": prompt})
     with st.chat_message("user"):
         st.markdown(prompt)
