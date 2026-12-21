@@ -3,7 +3,7 @@
 import streamlit as st
 
 from config import CHAT_MODEL, TOP_K
-from gemini import MissingKey
+from gemini import MissingKey, friendly_error
 from rag import answer_stream, backend_status, retrieve, sync_knowledge, visible_sources
 
 st.set_page_config(page_title="Technical Support Assistant", page_icon="🛠️")
@@ -105,7 +105,7 @@ if prompt := (st.chat_input("Ask a technical question...") or clicked):
             ]
             response = st.write_stream(answer_stream(prompt, sources, history))
         except Exception as exc:
-            response = f"Sorry — the request failed: {exc}"
+            response = friendly_error(exc)
             st.error(response)
 
         if rendered:
