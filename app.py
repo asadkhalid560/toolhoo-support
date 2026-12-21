@@ -1,10 +1,14 @@
 """Streamlit UI for the technical support chatbot."""
 
+import logging
+
 import streamlit as st
 
 from config import CHAT_MODEL, TOP_K
 from gemini import MissingKey, friendly_error
 from rag import answer_stream, backend_status, retrieve, sync_knowledge, visible_sources
+
+log = logging.getLogger("toolhoo.app")  # errors show up in Streamlit Cloud's Manage app logs
 
 st.set_page_config(page_title="Technical Support Assistant", page_icon="🛠️")
 st.title("🛠️ Technical Support Assistant")
@@ -105,8 +109,11 @@ if prompt := (st.chat_input("Ask a technical question...") or clicked):
             ]
             response = st.write_stream(answer_stream(prompt, sources, history))
         except Exception as exc:
+            log.exception("Chat request failed for %r", prompt)
             response = friendly_error(exc)
             st.error(response)
+            with st.expander("Technical details"):
+                st.code(f"{type(exc).__name__}: {exc}"[:1500])
 
         if rendered:
             show_sources(rendered)

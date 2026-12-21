@@ -8,6 +8,7 @@ Then add one line to any page on your site:
 """
 
 import json
+import logging
 import os
 from pathlib import Path
 
@@ -19,6 +20,8 @@ from pydantic import BaseModel
 from config import CHAT_MODEL
 from gemini import MissingKey, friendly_error
 from rag import HISTORY_TURNS, answer_stream, backend_status, retrieve, visible_sources
+
+log = logging.getLogger("toolhoo.server")
 
 BASE_DIR = Path(__file__).parent
 STATIC = BASE_DIR / "static"
@@ -107,6 +110,7 @@ def chat(req: ChatRequest):
             yield sse({"type": "done"})
         except Exception as exc:
             # Surface a readable reason rather than a dead stream.
+            log.exception("Chat request failed for %r", req.message)
             yield sse({"type": "error", "message": friendly_error(exc)})
 
     return StreamingResponse(
