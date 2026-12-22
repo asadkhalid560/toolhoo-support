@@ -180,8 +180,37 @@ def _route(state: _State) -> str:
     return "direct"
 
 
+def _missing_filters(filters: list) -> list[dict]:
+    """Chosen filters whose value no online product has, per /filters. [] when unknown."""
+    try:
+        rows = get_filter_rows()
+    except Exception as exc:  # no list of used values: let the products API decide
+        log.warning("Could not check filter values, asking the products API: %s", exc)
+        return []
+    if not rows:
+        return []
+    used = {(int(r["field_id"]), str(r["value"]).strip().lower()) for r in rows}
+    try:
+        labels = {int(f["id"]): f["label"] for f in get_catalog().get("fields", [])}
+    except Exception:
+        labels = {}
+    return [
+        {"field": labels.get(item.field_id, str(item.field_id)), "value": item.value}
+        for item in filters
+        if (item.field_id, item.value.strip().lower()) not in used
+    ]
+
+
 def _fetch(state: _State) -> dict:
     search = state["search"]
+    missing = _missing_filters(search.filters)
+    if missing:
+        # A value no product has can only give an empty list: skip the products API call.
+        return {"outcome": {"kind": "products", "result": {
+            "total": 0, "page": 1, "products": [],
+            "unavailable_filters": missing,
+            "note": "No product has the filter value(s) listed in unavailable_filters.",
+        }}}
     params = search.model_dump(exclude_none=True, exclude={"filters", "intent", "reply"})
     params["limit"] = min(max(state.get("limit", 10), 1), 30)
     for i, item in enumerate(search.filters):
