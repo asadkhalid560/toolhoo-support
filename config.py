@@ -62,7 +62,7 @@ CATALOG_TTL = int(os.getenv("CATALOG_TTL", "600"))
 #   full  - the whole catalog goes into every prompt (fine while it is small)
 #   rag   - only the categories, brands and filter values the question needs
 #   auto  - full while the catalog is under CATALOG_RAG_MIN_CHARS characters, rag after that
-CATALOG_MODE = os.getenv("CATALOG_MODE", "auto").lower()
+CATALOG_MODE = os.getenv("CATALOG_MODE", "rag").lower()
 CATALOG_RAG_MIN_CHARS = int(os.getenv("CATALOG_RAG_MIN_CHARS", "30000"))
 CATALOG_DB = BASE_DIR / "catalog_db"
 CATALOG_COLLECTION = "toolhoo_catalog"
