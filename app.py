@@ -32,12 +32,17 @@ except Exception as exc:
 doc_count = collection["count"]
 
 with st.sidebar:
-    st.subheader("Knowledge base")
-    st.metric("Available records", doc_count)
-    st.caption(collection["source"])
+    st.subheader("Catalog")
+    st.metric("Products online", doc_count)
+    details = (f"{collection['categories']} {'category' if collection['categories'] == 1 else 'categories'} · "
+               f"{collection['brands']} {'brand' if collection['brands'] == 1 else 'brands'}")
+    if collection["filter_values"] is not None:
+        details += f" · {collection['filter_values']} filter values in use"
+    st.caption(details)
     st.caption(f"Model: `{CHAT_MODEL}` · top-{TOP_K} retrieval")
     st.markdown(
-        "Local MySQL mode fetches fresh product data for every question."
+        "Products are fetched live from the store API for every question. "
+        "Only the categories, brands and filter values a question needs are sent to the model."
     )
     if st.button("Reload index", type="primary"):
         sync_knowledge()
