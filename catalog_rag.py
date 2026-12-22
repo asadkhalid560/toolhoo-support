@@ -9,7 +9,9 @@ every question stops working once the catalog has thousands of entries. Instead:
   2. For the chosen categories only, each filter keeps just the values the question
      needs: every value of a small filter (Tool Material, Point Style...), and for a big
      one (253 diameters) only the values that match a number or word in the question.
-  3. The result has the same shape as the /catalog response, so the router prompt does
+  3. Word-like filter values (materials, point styles...) are embedded too, so a synonym
+     or Roman Urdu word still finds them. Sizes are matched by number instead.
+  4. The result has the same shape as the /catalog response, so the router prompt does
      not change. If no product holds the requested number, the filter says so in a
      "note", which lets the router keep the requested value instead of swapping in a
      nearby size.
@@ -42,6 +44,9 @@ log = logging.getLogger("toolhoo.catalog_rag")
 
 _lock = threading.Lock()
 _synced_digest = ""
+
+FILTER_MATCH_MAX = 0.30   # cosine distance of the best filter value must be below this
+FILTER_MATCH_BAND = 0.04  # other values within this distance of the best are kept
 
 _STOP = {"the", "and", "for", "with", "ke", "ka", "ki", "hai", "hain", "mein", "se", "ko", "me",
          "show", "kya", "aur", "price", "stock", "size"}
@@ -92,7 +97,7 @@ def _store() -> Chroma:
     )
 
 
-def _documents(catalog: dict) -> tuple[list[Document], list[str]]:
+def _documents(catalog: dict, rows: list[dict] | None) -> tuple[list[Document], list[str]]:
     labels: dict[int, list[str]] = {}
     for field in catalog.get("fields", []):
         labels.setdefault(field["term_id"], []).append(field["label"])
@@ -105,13 +110,24 @@ def _documents(catalog: dict) -> tuple[list[Document], list[str]]:
         text = f"Brand: {brand['name']}"
         docs.append(Document(page_content=text, metadata={"kind": "brand", "id": int(brand["id"])}))
         ids.append(hashlib.sha1(f"brand\n{brand['id']}\n{text}".encode()).hexdigest())
+    category_names = {c["id"]: c["name"] for c in catalog.get("categories", [])}
+    for row in rows or []:
+        # Sizes ("3.00 mm", "1/8\"") are matched by number in code: embeddings put 3 and 30
+        # close together. Only values made of words (materials, point styles...) are embedded.
+        if re.search(r"\d", str(row["value"])):
+            continue
+        text = (f"{row['label']}: {row['value']} "
+                f"(category: {category_names.get(row['category_id'], row['category_id'])})")
+        docs.append(Document(page_content=text, metadata={
+            "kind": "filter", "id": int(row["field_id"]), "value": str(row["value"])}))
+        ids.append(hashlib.sha1(f"filter\n{row['category_id']}\n{row['field_id']}\n{text}".encode()).hexdigest())
     return docs, ids
 
 
-def sync(catalog: dict) -> dict:
+def sync(catalog: dict, rows: list[dict] | None = None) -> dict:
     """Make the Chroma collection match the catalog. Unchanged entries are not re-embedded."""
     global _synced_digest
-    docs, ids = _documents(catalog)
+    docs, ids = _documents(catalog, rows)
     digest = hashlib.sha1("".join(sorted(ids)).encode()).hexdigest()
     with _lock:
         if digest == _synced_digest:
@@ -165,6 +181,28 @@ def _rows_by_field(catalog: dict, rows: list[dict] | None) -> dict[int, list[tup
     return out
 
 
+def _similar_values(text: str, rows: list[dict] | None) -> dict[int, set[str]]:
+    """field_id -> word-like values whose embedding is close to the question."""
+    if not rows:
+        return {}
+    try:
+        hits = _store().similarity_search_with_score(text, k=5, filter={"kind": "filter"})
+    except Exception as exc:  # embedding quota / network: word and number matching still work
+        log.warning("Filter-value similarity search failed: %s", exc)
+        return {}
+    out: dict[int, set[str]] = {}
+    # Distances sit close together (0.25 for a real match, 0.45 for "hello"): keep a value
+    # only if the best one is clearly a match and this one is about as close as the best.
+    if not hits or min(score for _, score in hits) > FILTER_MATCH_MAX:
+        return out
+    best = min(score for _, score in hits)
+    for doc, score in hits:
+        if score > best + FILTER_MATCH_BAND:
+            continue
+        out.setdefault(int(doc.metadata["id"]), set()).add(doc.metadata["value"])
+    return out
+
+
 def _matching_values(values: list[str], tokens: set[str], numbers: list[float]) -> list[str]:
     hit = []
     for value in values:
@@ -177,13 +215,14 @@ def _matching_values(values: list[str], tokens: set[str], numbers: list[float]) 
 
 
 def _narrow_field(field: dict, options: list[tuple[str, int | None]], tokens: set[str],
-                  numbers: list[float]) -> dict:
+                  numbers: list[float], similar: set[str]) -> dict:
     values = [v for v, _ in options]
     entry = {"id": field["id"], "term_id": field["term_id"], "label": field["label"]}
     if len(values) <= CATALOG_SMALL_FIELD:
         entry["value"] = ",".join(values)
         return entry
     hit = _matching_values(values, tokens, numbers)
+    hit += [v for v in values if v in similar and v not in hit]
     entry["value"] = ",".join(hit[:CATALOG_MAX_VALUES])
     if not hit:
         entry["examples"] = values[:3]  # shows the format when nothing matched
@@ -197,7 +236,8 @@ def _narrow_field(field: dict, options: list[tuple[str, int | None]], tokens: se
 def narrow_catalog(question: str, history: list | None, catalog: dict,
                    rows: list[dict] | None = None) -> dict:
     """A catalog (same shape as /chatbot/catalog) holding only what this question needs."""
-    sync(catalog)
+    rows = rows or None
+    sync(catalog, rows)
     # A short follow-up ("inme se jo stock mein hain") only makes sense with the last question.
     previous = next((m["content"] for m in reversed(history or []) if m.get("role") == "user"), "")
     text = f"{previous} {question}".strip()
@@ -208,8 +248,9 @@ def narrow_catalog(question: str, history: list | None, catalog: dict,
     category_ids = {c["id"] for c in categories}
 
     options = _rows_by_field(catalog, rows)
+    similar = _similar_values(text, rows)
     fields = [
-        _narrow_field(f, options.get(int(f["id"]), []), tokens, numbers)
+        _narrow_field(f, options.get(int(f["id"]), []), tokens, numbers, similar.get(int(f["id"]), set()))
         for f in catalog.get("fields", [])
         if f["term_id"] in category_ids
     ]
