@@ -15,13 +15,13 @@ st.title("🛠️ Technical Support Assistant")
 
 
 @st.cache_resource
-def load_backend():
+def load_backend_v2():  # new name: a server that stays up must not reuse the older cached dict
     """Built once per server process, not on every rerun."""
     return backend_status()
 
 
 try:
-    collection = load_backend()
+    collection = load_backend_v2()
 except MissingKey as exc:
     st.error(str(exc))
     st.stop()
@@ -34,11 +34,17 @@ doc_count = collection["count"]
 with st.sidebar:
     st.subheader("Catalog")
     st.metric("Products online", doc_count)
-    details = (f"{collection['categories']} {'category' if collection['categories'] == 1 else 'categories'} · "
-               f"{collection['brands']} {'brand' if collection['brands'] == 1 else 'brands'}")
-    if collection["filter_values"] is not None:
-        details += f" · {collection['filter_values']} filter values in use"
-    st.caption(details)
+    categories, brands = collection.get("categories"), collection.get("brands")
+    parts = []
+    if categories is not None:
+        parts.append(f"{categories} {'category' if categories == 1 else 'categories'}")
+    if brands is not None:
+        parts.append(f"{brands} {'brand' if brands == 1 else 'brands'}")
+    if collection.get("filter_values") is not None:
+        parts.append(f"{collection['filter_values']} filter values in use")
+    details = " · ".join(parts)
+    if details:
+        st.caption(details)
     st.caption(f"Model: `{CHAT_MODEL}` · top-{TOP_K} retrieval")
     st.markdown(
         "Products are fetched live from the store API for every question. "
@@ -46,7 +52,7 @@ with st.sidebar:
     )
     if st.button("Reload index", type="primary"):
         sync_knowledge()
-        load_backend.clear()
+        load_backend_v2.clear()
         st.rerun()
     if st.button("Clear conversation"):
         st.session_state.messages = []
