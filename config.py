@@ -58,6 +58,19 @@ TOOLHOO_API_URL = os.getenv("TOOLHOO_API_URL", "https://api.toolhoo.com/api/chat
 # Seconds the product catalog is reused before it is fetched again (0 = every question).
 CATALOG_TTL = int(os.getenv("CATALOG_TTL", "600"))
 
+# How the router sees the catalog (catalog_rag.py):
+#   full  - the whole catalog goes into every prompt (fine while it is small)
+#   rag   - only the categories, brands and filter values the question needs
+#   auto  - full while the catalog is under CATALOG_RAG_MIN_CHARS characters, rag after that
+CATALOG_MODE = os.getenv("CATALOG_MODE", "auto").lower()
+CATALOG_RAG_MIN_CHARS = int(os.getenv("CATALOG_RAG_MIN_CHARS", "30000"))
+CATALOG_DB = BASE_DIR / "catalog_db"
+CATALOG_COLLECTION = "toolhoo_catalog"
+CATALOG_MAX_CATEGORIES = 3   # extra categories picked by similarity, on top of word matches
+CATALOG_MAX_BRANDS = 3
+CATALOG_SMALL_FIELD = 12     # a filter with this many values or fewer is always sent whole
+CATALOG_MAX_VALUES = 25      # matching values sent for one big filter
+
 # Store policies and know-how (returns, shipping, warranty, drill guide). Kept in
 # its own collection so stale product rows from the old spreadsheet index can
 # never be retrieved for a policy question.

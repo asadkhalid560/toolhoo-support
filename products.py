@@ -12,13 +12,14 @@ import threading
 import time
 from typing import Literal, TypedDict
 from urllib.parse import urlencode
+from urllib.error import HTTPError
 from urllib.request import urlopen
 
 from langchain_core.prompts import ChatPromptTemplate
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 
-from config import CATALOG_TTL, TOOLHOO_API_URL
+from config import CATALOG_MODE, CATALOG_RAG_MIN_CHARS, CATALOG_TTL, TOOLHOO_API_URL
 from gemini import get_llm
 from rag import retrieve_knowledge
 
@@ -38,28 +39,64 @@ def api_get(endpoint: str, params: dict | None = None) -> dict:
         return json.load(response)
 
 
-# The catalog (categories, brands, filter fields) changes rarely, but the router needs it
-# for every product question. Fetch it once and reuse it for CATALOG_TTL seconds instead of
-# calling the API each time. If the API is down, keep serving the last copy.
-_catalog_cache: dict = {"data": None, "fetched": 0.0}
-_catalog_lock = threading.Lock()
+# The catalog (categories, brands, filter fields) and the filter values change rarely, but
+# the router needs them for every product question. Fetch each once and reuse it for
+# CATALOG_TTL seconds instead of calling the API each time. If the API is down, keep
+# serving the last copy.
+class _Cached:
+    def __init__(self, name: str, loader):
+        self.name, self.loader = name, loader
+        self.data, self.fetched = None, 0.0
+        self.lock = threading.Lock()
+
+    def get(self, force: bool = False):
+        with self.lock:
+            age = time.monotonic() - self.fetched
+            if not force and self.data is not None and age < CATALOG_TTL:
+                return self.data
+            try:
+                self.data = self.loader()
+                self.fetched = time.monotonic()
+            except Exception as exc:
+                if self.data is None:
+                    raise  # nothing cached yet: the caller reports the error
+                log.warning("%s refresh failed, using the cached copy: %s", self.name, exc)
+                # Try again in about a minute instead of on every question.
+                self.fetched = time.monotonic() - CATALOG_TTL + 60
+            return self.data
 
 
-def get_catalog(force: bool = False) -> dict:
-    with _catalog_lock:
-        age = time.monotonic() - _catalog_cache["fetched"]
-        if not force and _catalog_cache["data"] is not None and age < CATALOG_TTL:
-            return _catalog_cache["data"]
-        try:
-            _catalog_cache["data"] = api_get("catalog")
-            _catalog_cache["fetched"] = time.monotonic()
-        except Exception as exc:
-            if _catalog_cache["data"] is None:
-                raise  # nothing cached yet: the caller reports the error
-            log.warning("Catalog refresh failed, using the cached copy: %s", exc)
-            # Try again in about a minute instead of on every question.
-            _catalog_cache["fetched"] = time.monotonic() - CATALOG_TTL + 60
-        return _catalog_cache["data"]
+def _load_filter_rows() -> list[dict]:
+    """Filter values products really have (GET /filters). [] when the API has no such endpoint."""
+    try:
+        return api_get("filters")["filters"]
+    except HTTPError as exc:
+        if exc.code == 404:
+            log.info("API has no /filters endpoint; filter values come from /catalog instead")
+            return []
+        raise
+
+
+_catalog = _Cached("Catalog", lambda: api_get("catalog"))
+_filter_rows = _Cached("Filter rows", _load_filter_rows)
+get_catalog = _catalog.get
+get_filter_rows = _filter_rows.get
+
+
+def catalog_for(question: str, history: list | None) -> dict:
+    """The catalog the router sees: whole while it is small, narrowed by catalog_rag when big."""
+    catalog = get_catalog()
+    if CATALOG_MODE == "full":
+        return catalog
+    if CATALOG_MODE == "auto" and len(json.dumps(catalog, ensure_ascii=False)) <= CATALOG_RAG_MIN_CHARS:
+        return catalog
+    try:
+        from catalog_rag import narrow_catalog  # imported here: it loads Chroma and embeddings
+
+        return narrow_catalog(question, history, catalog, get_filter_rows())
+    except Exception as exc:  # a broken index must not take product search down
+        log.warning("Could not narrow the catalog, sending it whole: %s", exc)
+        return catalog
 
 
 class ProductFilter(BaseModel):
@@ -123,7 +160,7 @@ class _State(TypedDict, total=False):
 #ensure_ascii=False ka matlab hai ke Urdu/Hindi jaise non-English characters \u0627 jaisi ajeeb shakl mein na badlein
 #invokle krny sy prompot ki values update ho jati hain aur return hoti hain.
 def _understand(state: _State) -> dict:
-    catalog = get_catalog()
+    catalog = catalog_for(state["question"], state.get("history"))
     chain = PROMPT | get_llm().with_structured_output(ProductSearch)
     search = chain.invoke({
         "catalog": json.dumps(catalog, ensure_ascii=False),
