@@ -55,6 +55,8 @@ using Latin letters, never Devanagari or Arabic script."""
 
 
 TOOLHOO_API_URL = os.getenv("TOOLHOO_API_URL", "https://api.toolhoo.com/api/chatbot")
+# Seconds the product catalog is reused before it is fetched again (0 = every question).
+CATALOG_TTL = int(os.getenv("CATALOG_TTL", "600"))
 
 # Store policies and know-how (returns, shipping, warranty, drill guide). Kept in
 # its own collection so stale product rows from the old spreadsheet index can

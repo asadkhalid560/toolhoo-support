@@ -167,8 +167,9 @@ def retrieve_knowledge(question: str, k: int = KNOWLEDGE_MAX_CHUNKS) -> list[Chu
 # --------------------------------------------------------------------------
 
 def backend_status() -> dict:
-    from products import api_get
-    return {"source": "Local MySQL / Laravel API", "count": api_get("catalog")["product_count"]}
+    from products import get_catalog
+    # force=True: this runs at start-up and on "Reload index", so it also refreshes the cache.
+    return {"source": "Local MySQL / Laravel API", "count": get_catalog(force=True)["product_count"]}
 
 
 def retrieve(question: str, top_k: int = TOP_K, history: list[dict] | None = None) -> list[Source]:

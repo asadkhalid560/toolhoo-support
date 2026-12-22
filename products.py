@@ -7,6 +7,9 @@ reply produced in that same call, so they never reach the product API or a
 second model call.
 """
 import json
+import logging
+import threading
+import time
 from typing import Literal, TypedDict
 from urllib.parse import urlencode
 from urllib.request import urlopen
@@ -15,9 +18,11 @@ from langchain_core.prompts import ChatPromptTemplate
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 
-from config import TOOLHOO_API_URL
+from config import CATALOG_TTL, TOOLHOO_API_URL
 from gemini import get_llm
 from rag import retrieve_knowledge
+
+log = logging.getLogger("toolhoo.products")
 
 FALLBACK_REPLY = (
     "I can help with ToolHoo products: prices, specifications and stock. "
@@ -31,6 +36,30 @@ def api_get(endpoint: str, params: dict | None = None) -> dict:
         url += "?" + urlencode(params)
     with urlopen(url, timeout=60) as response:
         return json.load(response)
+
+
+# The catalog (categories, brands, filter fields) changes rarely, but the router needs it
+# for every product question. Fetch it once and reuse it for CATALOG_TTL seconds instead of
+# calling the API each time. If the API is down, keep serving the last copy.
+_catalog_cache: dict = {"data": None, "fetched": 0.0}
+_catalog_lock = threading.Lock()
+
+
+def get_catalog(force: bool = False) -> dict:
+    with _catalog_lock:
+        age = time.monotonic() - _catalog_cache["fetched"]
+        if not force and _catalog_cache["data"] is not None and age < CATALOG_TTL:
+            return _catalog_cache["data"]
+        try:
+            _catalog_cache["data"] = api_get("catalog")
+            _catalog_cache["fetched"] = time.monotonic()
+        except Exception as exc:
+            if _catalog_cache["data"] is None:
+                raise  # nothing cached yet: the caller reports the error
+            log.warning("Catalog refresh failed, using the cached copy: %s", exc)
+            # Try again in about a minute instead of on every question.
+            _catalog_cache["fetched"] = time.monotonic() - CATALOG_TTL + 60
+        return _catalog_cache["data"]
 
 
 class ProductFilter(BaseModel):
@@ -64,6 +93,7 @@ class ProductSearch(BaseModel):
     filters: list[ProductFilter] = Field(default_factory=list)
 
 
+##simply gemni k prompt deta hai kya sustem prompt yeh hai user ka question sath history
 PROMPT = ChatPromptTemplate.from_messages([
     ("system", """First decide the intent, then, only for product_search, fill the search filters.
 Convert the question into product search filters using only this catalog.
@@ -91,8 +121,9 @@ class _State(TypedDict, total=False):
 
 #private function hai _
 #ensure_ascii=False ka matlab hai ke Urdu/Hindi jaise non-English characters \u0627 jaisi ajeeb shakl mein na badlein
+#invokle krny sy prompot ki values update ho jati hain aur return hoti hain.
 def _understand(state: _State) -> dict:
-    catalog = api_get("catalog")
+    catalog = get_catalog()
     chain = PROMPT | get_llm().with_structured_output(ProductSearch)
     search = chain.invoke({
         "catalog": json.dumps(catalog, ensure_ascii=False),
