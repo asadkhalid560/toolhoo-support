@@ -213,11 +213,12 @@ def narrow_catalog(question: str, history: list | None, catalog: dict,
         for f in catalog.get("fields", [])
         if f["term_id"] in category_ids
     ]
-    big = [f for f in fields if "examples" in f]
-    if numbers and big and len(big) == sum(1 for f in fields if f["value"] == "" or "examples" in f) \
-            and not any(f["value"] for f in fields if f["label"].lower().startswith("dia")):
+    # A number in the question that matches no size value anywhere: tell the router, so it
+    # keeps the requested value instead of swapping in a nearby size.
+    sizes = [f for f in fields if f["label"].lower().startswith("dia")]
+    if numbers and sizes and not any(f["value"] for f in sizes):
         wanted = ", ".join(f"{n:g}" for n in numbers)
-        for f in big:
+        for f in sizes:
             f["note"] = f"No stored value equals the requested number ({wanted}); keep the requested value."
     return {
         "product_count": catalog.get("product_count"),
