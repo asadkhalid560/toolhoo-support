@@ -66,21 +66,50 @@ class _Cached:
             return self.data
 
 
-def _load_filter_rows() -> list[dict]:
-    """Filter values products really have (GET /filters). [] when the API has no such endpoint."""
+def _catalog_from_filters(payload: dict) -> dict:
+    """A /catalog-shaped dict built from the /filters response: categories, brands and the
+    filter fields with only the values products really have."""
+    fields: dict[int, dict] = {}
+    for row in payload["filters"]:
+        field = fields.setdefault(int(row["field_id"]), {
+            "id": int(row["field_id"]), "term_id": int(row["category_id"]),
+            "label": row["label"], "values": []})
+        field["values"].append(str(row["value"]))
+    return {
+        "product_count": payload["product_count"],
+        "categories": payload["categories"],
+        "brands": payload["brands"],
+        "fields": [{"id": f["id"], "term_id": f["term_id"], "label": f["label"],
+                    "value": ",".join(f["values"])} for f in fields.values()],
+    }
+
+
+def _load_storefront() -> dict:
+    """The catalog and the filter rows. One call to /filters when it carries the categories
+    and brands too; on an older API, /catalog (and /filters rows when it has them)."""
     try:
-        return api_get("filters")["filters"]
+        payload = api_get("filters")
     except HTTPError as exc:
-        if exc.code == 404:
-            log.info("API has no /filters endpoint; filter values come from /catalog instead")
-            return []
-        raise
+        if exc.code != 404:
+            raise
+        log.info("API has no /filters endpoint; using /catalog only")
+        return {"catalog": api_get("catalog"), "rows": []}
+    if all(key in payload for key in ("categories", "brands", "product_count")):
+        return {"catalog": _catalog_from_filters(payload), "rows": payload["filters"]}
+    log.info("/filters has no categories or brands yet; taking them from /catalog")
+    return {"catalog": api_get("catalog"), "rows": payload["filters"]}
 
 
-_catalog = _Cached("Catalog", lambda: api_get("catalog"))
-_filter_rows = _Cached("Filter rows", _load_filter_rows)
-get_catalog = _catalog.get
-get_filter_rows = _filter_rows.get
+_storefront = _Cached("Catalog", _load_storefront)
+
+
+def get_catalog(force: bool = False) -> dict:
+    return _storefront.get(force)["catalog"]
+
+
+def get_filter_rows(force: bool = False) -> list[dict]:
+    """Filter values products really have, with counts. [] when the API cannot tell."""
+    return _storefront.get(force)["rows"]
 
 
 def catalog_for(question: str, history: list | None) -> dict:

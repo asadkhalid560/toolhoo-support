@@ -171,7 +171,7 @@ def backend_status() -> dict:
     # force=True: this runs at start-up and on "Reload index", so it also refreshes the caches.
     catalog = get_catalog(force=True)
     try:
-        filter_values = len(get_filter_rows(force=True))
+        filter_values = len(get_filter_rows()) or None
     except Exception:  # /filters is optional: the catalog still works without it
         filter_values = None
     return {
